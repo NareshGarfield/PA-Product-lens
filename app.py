@@ -4,16 +4,6 @@ import streamlit as st
 from database import get_price_history, init_db
 from orchestrator import compare_product
 
-def _normalize_image_url(url: str | None) -> str | None:
-    if not url:
-        return None
-    cleaned = url.strip()
-    if cleaned.startswith("//"):
-        cleaned = f"https:{cleaned}"
-    if cleaned.startswith(("http://", "https://")):
-        return cleaned
-    return None
-
 st.set_page_config(page_title="Price Lens — Personal Comparator", layout="wide")
 init_db()
 
@@ -22,7 +12,10 @@ st.caption("Compare prices, specs, and listings across Amazon.in, Flipkart, and 
 
 col1, col2, col3 = st.columns([5, 1.5, 1.5])
 with col1:
-    query = st.text_input("Search product", placeholder="e.g., Nike Pegasus 41, Sony WH-1000XM5, Levi's 511")
+    query = st.text_input(
+        "Search product",
+        placeholder="e.g., Nike Pegasus 41, Sony WH-1000XM5, Levi's 511",
+    )
 with col2:
     force_refresh = st.checkbox("Force refresh", value=False)
 with col3:
@@ -62,20 +55,25 @@ if result:
 
             for item in items:
                 with st.container(border=True):
-                    if item.image_url:
-                        img_src = _normalize_image_url(item.image_url)
-                        if img_src:
-                            try:
-                                st.image(img_src, width="stretch")
-                            except Exception:
-                                st.caption("Image unavailable")
                     st.markdown(f"**{item.title}**")
+                    if item.brand:
+                        st.caption(f"Brand: {item.brand}")
+
                     price_str = f"₹{item.selling_price:,.0f}" if item.selling_price else "Price N/A"
-                    mrp_str = f" | MRP: ₹{item.mrp:,.0f}" if item.mrp and item.mrp != item.selling_price else ""
+                    mrp_str = (
+                        f" | MRP: ₹{item.mrp:,.0f}"
+                        if item.mrp and item.mrp != item.selling_price
+                        else ""
+                    )
                     disc_str = f" ({item.discount_percent}% off)" if item.discount_percent else ""
                     st.markdown(f"**{price_str}**{mrp_str}{disc_str}")
+
                     if item.rating:
                         st.caption(f"Rating: {item.rating} / 5")
+                    if item.highlights:
+                        for bullet in item.highlights[:3]:
+                            st.caption(f"• {bullet}")
+
                     st.link_button("View on Store", item.url, use_container_width=True)
 
                     history = get_price_history(item.store, item.product_id)

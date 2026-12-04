@@ -61,7 +61,7 @@ class MyntraScraper(BaseScraper):
                         url=full_url,
                         title=full_title,
                         brand=brand,
-                        image_url=str(img_el["src"]) if img_el and img_el.get("src") else None,
+                        image_url=None,
                         selling_price=selling_price,
                         mrp=mrp if mrp else selling_price,
                         specifications=specs,

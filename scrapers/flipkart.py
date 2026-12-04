@@ -77,7 +77,7 @@ class FlipkartScraper(BaseScraper):
                         url=full_url,
                         title=title,
                         brand=title.split()[0] if title else None,
-                        image_url=str(img_el["src"]) if img_el and img_el.get("src") else None,
+                        image_url=None,
                         selling_price=selling_price,
                         highlights=highlights,
                         specifications=specs,
