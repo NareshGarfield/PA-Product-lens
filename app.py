@@ -7,20 +7,36 @@ from orchestrator import compare_product
 st.set_page_config(page_title="Price Lens — Personal Comparator", layout="wide")
 init_db()
 
+st.markdown(
+    """
+    <style>
+        .block-container {
+            padding-top: 2.2rem;
+            padding-bottom: 2rem;
+        }
+        div[data-testid="stVerticalBlockBorderWrapper"] {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 220px;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("Price Lens")
 st.caption("Compare prices, specs, and listings across Amazon.in, Flipkart, and Myntra in one place.")
 
-col1, col2, col3 = st.columns([5, 1.5, 1.5])
+col1, col2, col3 = st.columns([5.5, 1.5, 1.5], vertical_alignment="bottom")
 with col1:
     query = st.text_input(
         "Search product",
-        placeholder="e.g., Nike Pegasus 41, Sony WH-1000XM5, Levi's 511",
+        placeholder="e.g., Puma Casual Sneakers, Sony WH-1000XM5",
     )
 with col2:
     force_refresh = st.checkbox("Force refresh", value=False)
 with col3:
-    st.write("")
-    st.write("")
     search_clicked = st.button("Compare", type="primary", use_container_width=True)
 
 if search_clicked and query.strip():
@@ -38,7 +54,7 @@ if result:
         )
 
     st.subheader("Store Results")
-    store_cols = st.columns(3)
+    store_cols = st.columns(3, gap="medium")
     store_labels = [
         ("amazon_in", "Amazon.in"),
         ("flipkart", "Flipkart"),
@@ -56,8 +72,9 @@ if result:
             for item in items:
                 with st.container(border=True):
                     st.markdown(f"**{item.title}**")
-                    if item.brand:
-                        st.caption(f"Brand: {item.brand}")
+                    brand_text = item.brand or "N/A"
+                    rating_text = f"{item.rating} / 5" if item.rating else "Not rated"
+                    st.caption(f"Brand: {brand_text}  •  Rating: {rating_text}")
 
                     price_str = f"₹{item.selling_price:,.0f}" if item.selling_price else "Price N/A"
                     mrp_str = (
@@ -68,10 +85,8 @@ if result:
                     disc_str = f" ({item.discount_percent}% off)" if item.discount_percent else ""
                     st.markdown(f"**{price_str}**{mrp_str}{disc_str}")
 
-                    if item.rating:
-                        st.caption(f"Rating: {item.rating} / 5")
                     if item.highlights:
-                        for bullet in item.highlights[:3]:
+                        for bullet in item.highlights[:2]:
                             st.caption(f"• {bullet}")
 
                     st.link_button("View on Store", item.url, use_container_width=True)
