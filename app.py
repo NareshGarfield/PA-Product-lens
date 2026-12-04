@@ -4,6 +4,16 @@ import streamlit as st
 from database import get_price_history, init_db
 from orchestrator import compare_product
 
+def _normalize_image_url(url: str | None) -> str | None:
+    if not url:
+        return None
+    cleaned = url.strip()
+    if cleaned.startswith("//"):
+        cleaned = f"https:{cleaned}"
+    if cleaned.startswith(("http://", "https://")):
+        return cleaned
+    return None
+
 st.set_page_config(page_title="Price Lens — Personal Comparator", layout="wide")
 init_db()
 
@@ -53,7 +63,12 @@ if result:
             for item in items:
                 with st.container(border=True):
                     if item.image_url:
-                        st.image(item.image_url, use_container_width=True)
+                        img_src = _normalize_image_url(item.image_url)
+                        if img_src:
+                            try:
+                                st.image(img_src, width="stretch")
+                            except Exception:
+                                st.caption("Image unavailable")
                     st.markdown(f"**{item.title}**")
                     price_str = f"₹{item.selling_price:,.0f}" if item.selling_price else "Price N/A"
                     mrp_str = f" | MRP: ₹{item.mrp:,.0f}" if item.mrp and item.mrp != item.selling_price else ""
