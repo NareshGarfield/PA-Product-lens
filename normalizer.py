@@ -50,11 +50,18 @@ def canonical_spec_key(raw_key: str) -> str:
 
 
 def normalize_listing(listing: StoreListing) -> StoreListing:
+    if listing.selling_price is not None and listing.mrp is not None:
+        listing.discount_percent = parse_discount_percent(
+            listing.selling_price, listing.mrp, str(listing.discount_percent or "")
+        )
+
     if listing.image_url:
         cleaned_img = listing.image_url.strip()
-    if cleaned_img.startswith("//"):
-        cleaned_img = f"https:{cleaned_img}"
-    listing.image_url = cleaned_img if cleaned_img.startswith(("http://", "https://")) else None
+        if cleaned_img.startswith("//"):
+            cleaned_img = f"https:{cleaned_img}"
+        listing.image_url = cleaned_img if cleaned_img.startswith(("http://", "https://")) else None
+    else:
+        listing.image_url = None
 
     normalized_specs: dict[str, str] = {}
     for k, v in listing.specifications.items():
