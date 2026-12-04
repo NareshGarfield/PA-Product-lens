@@ -9,6 +9,32 @@ from scrapers.amazon import AmazonScraper
 from scrapers.flipkart import FlipkartScraper
 from scrapers.myntra import MyntraScraper
 
+import subprocess
+import sys
+from pathlib import Path
+
+import subprocess, sys
+subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=False)
+
+_BROWSER_READY = False
+
+
+def ensure_chromium_installed() -> None:
+    global _BROWSER_READY
+    if _BROWSER_READY:
+        return
+
+    # Check if Playwright's default ms-playwright cache already has chromium
+    cache_dir = Path.home() / ".cache" / "ms-playwright"
+    if cache_dir.exists() and any(cache_dir.glob("chromium-*")):
+        _BROWSER_READY = True
+        return
+
+    subprocess.run(
+        [sys.executable, "-m", "playwright", "install", "chromium"],
+        check=True,
+    )
+    _BROWSER_READY = True
 
 async def _run_store_scraper(
     scraper_cls,
